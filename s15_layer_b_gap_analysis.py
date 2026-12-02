@@ -25,13 +25,20 @@ Layer B 구조경보 보강을 위한 결손 분석.
 from __future__ import annotations
 
 import argparse
+import os
 from collections import Counter
 from pathlib import Path
 
 import pandas as pd
 
+# ── 경로 ──────────────────────────────────────────────────────────────
+#  APP_DIR : 이 스크립트가 있는 폴더 = 프로젝트 루트
+#  PAPER   : 논문자료 폴더. 다른 곳에 두셨다면 환경변수로 알려 주십시오.
+#              set PRIME_PAPER_DIR=<논문자료 폴더의 전체 경로>
 APP_DIR = Path(__file__).resolve().parent
-EXT_DIR = APP_DIR / "논문자료" / "02_검증결과" / "external_tools"
+PAPER = Path(os.environ.get("PRIME_PAPER_DIR") or (APP_DIR / "논문자료"))
+
+EXT_DIR = PAPER / "02_검증결과" / "external_tools"
 MERGED = EXT_DIR / "external_comparison_merged.csv"
 OUT_TXT = EXT_DIR / "layer_b_gap_report.txt"
 OUT_CSV = EXT_DIR / "layer_b_gap_compounds.csv"
@@ -93,6 +100,7 @@ def main() -> int:
         merged_path = (APP_DIR / merged_path).resolve()
     if not merged_path.exists():
         say(f"[오류] 먼저 s14 를 실행하세요. 없는 파일: {merged_path}")
+        say("       논문자료 폴더가 다른 곳이면 PRIME_PAPER_DIR 로 지정하십시오.")
         return 1
 
     df = pd.read_csv(merged_path)
@@ -224,6 +232,7 @@ def main() -> int:
 
     out_csv = EXT_DIR / f"{args.out_prefix}_compounds.csv"
     out_txt = EXT_DIR / f"{args.out_prefix}_report.txt"
+    EXT_DIR.mkdir(parents=True, exist_ok=True)
     out.to_csv(out_csv, index=False, encoding="utf-8-sig")
     out_txt.write_text("\n".join(_log), encoding="utf-8")
 

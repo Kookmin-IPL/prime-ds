@@ -25,15 +25,25 @@
 
 사용법
     py s19_rule_inventory.py
+
+    논문자료 폴더를 다른 곳에 두셨다면 먼저 알려 주십시오.
+    set PRIME_PAPER_DIR=<논문자료 폴더의 전체 경로>
 """
 
 from __future__ import annotations
 
 import importlib
+import os
 from pathlib import Path
 
+# ── 경로 ──────────────────────────────────────────────────────────────
+#  APP   : 이 스크립트가 있는 폴더 = 프로젝트 루트
+#  PAPER : 논문자료 폴더. 다른 곳에 두셨다면 환경변수로 알려 주십시오.
+#            set PRIME_PAPER_DIR=<논문자료 폴더의 전체 경로>
 APP = Path(__file__).resolve().parent
-OUT_DIR = APP / "논문자료" / "02_검증결과"
+PAPER = Path(os.environ.get("PRIME_PAPER_DIR") or (APP / "논문자료"))
+
+OUT_DIR = PAPER / "02_검증결과"
 OUT_TXT = OUT_DIR / "rule_inventory.txt"
 OUT_CSV = OUT_DIR / "rule_inventory.csv"
 

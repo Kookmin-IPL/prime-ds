@@ -32,15 +32,21 @@ d_max 로 반환한다.
 
 from __future__ import annotations
 
+import os
 import pickle
 import threading
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+# ── 경로 ──────────────────────────────────────────────────────────────
+#  ROOT  : 이 스크립트가 있는 폴더 = 프로젝트 루트
+#  PAPER : 논문자료 폴더. 다른 곳에 두셨다면 환경변수로 알려 주십시오.
+#            set PRIME_PAPER_DIR=<논문자료 폴더의 전체 경로>
 ROOT = Path(__file__).resolve().parent
+PAPER = Path(os.environ.get("PRIME_PAPER_DIR") or (ROOT / "논문자료"))
 
-TRAIN_CSV = ROOT / "논문자료" / "01_데이터셋" / "ames_train.csv"
+TRAIN_CSV = PAPER / "01_데이터셋" / "ames_train.csv"
 CACHE_DIR = ROOT / "cache"
 CACHE_FILE = CACHE_DIR / "ad_train_fps.pkl"
 
@@ -190,7 +196,10 @@ def _build_train_fps() -> list:
     RDLogger.DisableLog("rdApp.*")
 
     if not TRAIN_CSV.exists():
-        raise FileNotFoundError(f"학습셋을 찾을 수 없습니다: {TRAIN_CSV}")
+        raise FileNotFoundError(
+            f"학습셋을 찾을 수 없습니다: {TRAIN_CSV}\n"
+            f"논문자료 폴더가 다른 곳이면 PRIME_PAPER_DIR 로 지정하십시오."
+        )
 
     frame = pd.read_csv(TRAIN_CSV)
     column = _pick_smiles_column(list(frame.columns))

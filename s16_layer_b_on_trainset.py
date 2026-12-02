@@ -30,11 +30,18 @@ from __future__ import annotations
 
 import argparse
 import math
+import os
 from collections import Counter
 from pathlib import Path
 
+# ── 경로 ──────────────────────────────────────────────────────────────
+#  APP_DIR : 이 스크립트가 있는 폴더 = 프로젝트 루트
+#  PAPER   : 논문자료 폴더. 다른 곳에 두셨다면 환경변수로 알려 주십시오.
+#              set PRIME_PAPER_DIR=<논문자료 폴더의 전체 경로>
 APP_DIR = Path(__file__).resolve().parent
-EXT_DIR = APP_DIR / "논문자료" / "02_검증결과" / "external_tools"
+PAPER = Path(os.environ.get("PRIME_PAPER_DIR") or (APP_DIR / "논문자료"))
+
+EXT_DIR = PAPER / "02_검증결과" / "external_tools"
 DEFAULT_KEY = EXT_DIR / "ames_train_key.csv"
 DEFAULT_OUT = EXT_DIR / "layer_b_trainset_calls.csv"
 
@@ -80,6 +87,7 @@ def main() -> int:
         print(f"[오류] 키 파일 없음: {key_path}")
         print("       py s13_export_for_external_tools.py --source \"논문자료\\01_데이터셋\\ames_train.csv\""
               " --prefix TRAIN --stem ames_train  을 먼저 실행하세요.")
+        print("       논문자료 폴더가 다른 곳이면 PRIME_PAPER_DIR 로 지정하십시오.")
         return 1
 
     df = pd.read_csv(key_path)

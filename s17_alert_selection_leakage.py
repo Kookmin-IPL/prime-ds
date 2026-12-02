@@ -40,13 +40,19 @@ from __future__ import annotations
 
 import argparse
 import math
+import os
 from pathlib import Path
 
+# ── 경로 ──────────────────────────────────────────────────────────────
+#  APP   : 이 스크립트가 있는 폴더 = 프로젝트 루트
+#  PAPER : 논문자료 폴더. 다른 곳에 두셨다면 환경변수로 알려 주십시오.
+#            set PRIME_PAPER_DIR=<논문자료 폴더의 전체 경로>
 APP = Path(__file__).resolve().parent
-ROOT = APP / "논문자료"
-PIPE = ROOT / "02_검증결과" / "pipeline_validation_results.csv"
-OUT_TXT = ROOT / "02_검증결과" / "alert_selection_leakage_report.txt"
-OUT_CSV = ROOT / "02_검증결과" / "alert_selection_leakage.csv"
+PAPER = Path(os.environ.get("PRIME_PAPER_DIR") or (APP / "논문자료"))
+
+PIPE = PAPER / "02_검증결과" / "pipeline_validation_results.csv"
+OUT_TXT = PAPER / "02_검증결과" / "alert_selection_leakage_report.txt"
+OUT_CSV = PAPER / "02_검증결과" / "alert_selection_leakage.csv"
 
 _log: list[str] = []
 
@@ -58,7 +64,7 @@ def w(msg: str = "") -> None:
 
 def find_old_train() -> Path | None:
     """가장 최근 백업 폴더의 구 학습셋을 찾는다."""
-    cands = sorted(ROOT.glob("_백업_랜덤분할_*/01_데이터셋/ames_train.csv"))
+    cands = sorted(PAPER.glob("_백업_랜덤분할_*/01_데이터셋/ames_train.csv"))
     return cands[-1] if cands else None
 
 
@@ -122,10 +128,12 @@ def main() -> int:
     if old_train is None or not old_train.exists():
         w("[오류] 구 학습셋을 찾지 못했습니다.")
         w("       논문자료/_백업_랜덤분할_*/01_데이터셋/ames_train.csv 가 있어야 합니다.")
+        w("       논문자료 폴더가 다른 곳이면 PRIME_PAPER_DIR 로 지정하십시오.")
         w("       --old-train 으로 직접 지정할 수도 있습니다.")
         return 1
     if not PIPE.exists():
         w(f"[오류] s5 산출물이 없습니다: {PIPE}")
+        w("       논문자료 폴더가 다른 곳이면 PRIME_PAPER_DIR 로 지정하십시오.")
         return 1
 
     w("=" * 78)
@@ -245,6 +253,7 @@ def main() -> int:
 
     cols = ["smiles", "actual_ames", "pred_layer_b", "layer_b_alerts",
             "seen_in_old_train", "key14"]
+    OUT_CSV.parent.mkdir(parents=True, exist_ok=True)
     val[[c for c in cols if c in val.columns]].to_csv(
         OUT_CSV, index=False, encoding="utf-8-sig")
     OUT_TXT.write_text("\n".join(_log), encoding="utf-8")

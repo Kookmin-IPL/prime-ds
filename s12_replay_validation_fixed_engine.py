@@ -18,6 +18,7 @@ s5_run_pipeline_validation.py 와 다른 점
 
 실행
     set PRIME_LAYER_C_MODEL=ames
+    set PRIME_PAPER_DIR=<논문자료 폴더의 전체 경로>
     python s12_replay_validation_fixed_engine.py
 
 필요 파일
@@ -39,6 +40,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import os
 import sys
 from pathlib import Path
 
@@ -46,12 +48,27 @@ APP_DIR = Path(__file__).resolve().parent
 if str(APP_DIR) not in sys.path:
     sys.path.insert(0, str(APP_DIR))
 
-BASELINE = APP_DIR / "논문자료" / "02_검증결과" / "pipeline_validation_results.csv"
-TRAIN_CSV = APP_DIR / "논문자료" / "01_데이터셋" / "ames_train.csv"
-OUT_DIR = APP_DIR / "논문자료" / "02_검증결과"
+# ── 경로 ──────────────────────────────────────────────────────────────
+#  APP_DIR : 이 스크립트가 있는 폴더 = 프로젝트 루트
+#  PAPER   : 논문자료 폴더. 다른 곳에 두셨다면 환경변수로 알려 주십시오.
+#              set PRIME_PAPER_DIR=<논문자료 폴더의 전체 경로>
+PAPER = Path(os.environ.get("PRIME_PAPER_DIR") or (APP_DIR / "논문자료"))
+
+BASELINE = PAPER / "02_검증결과" / "pipeline_validation_results.csv"
+TRAIN_CSV = PAPER / "01_데이터셋" / "ames_train.csv"
+OUT_DIR = PAPER / "02_검증결과"
 OUT_TXT = OUT_DIR / "replay_fixed_engine_report.txt"
 OUT_CSV = OUT_DIR / "replay_fixed_engine_results.csv"
 OUT_JSON = OUT_DIR / "replay_fixed_engine.json"
+
+
+def _rel(path: Path) -> str:
+    """리포트에 적을 경로. 논문자료가 저장소 밖이면 전체 경로를 적는다."""
+    try:
+        return str(path.relative_to(APP_DIR))
+    except ValueError:
+        return str(path)
+
 
 AD_THRESHOLD = 0.30
 ECFP_RADIUS = 2
@@ -137,6 +154,7 @@ def main() -> int:
     if not BASELINE.is_file():
         say(f"[오류] 기준선 파일이 없습니다: {BASELINE}")
         say("       먼저 s5_run_pipeline_validation.py 를 실행하십시오.")
+        say("       논문자료 폴더가 다른 곳이면 PRIME_PAPER_DIR 로 지정하십시오.")
         return 1
 
     say(BAR)
@@ -367,9 +385,9 @@ def main() -> int:
                         encoding="utf-8")
     say()
     say(BAR)
-    say(f"  상세 결과 : {OUT_CSV.relative_to(APP_DIR)}")
-    say(f"  기계 판독 : {OUT_JSON.relative_to(APP_DIR)}")
-    say(f"  요약 기록 : {OUT_TXT.relative_to(APP_DIR)}")
+    say(f"  상세 결과 : {_rel(OUT_CSV)}")
+    say(f"  기계 판독 : {_rel(OUT_JSON)}")
+    say(f"  요약 기록 : {_rel(OUT_TXT)}")
     say(BAR)
     OUT_TXT.write_text("\n".join(_log) + "\n", encoding="utf-8")
     return 0

@@ -56,6 +56,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import os
 import sys
 from pathlib import Path
 
@@ -74,21 +75,35 @@ RDLogger.DisableLog("rdApp.*")
 # 상수
 # ─────────────────────────────────────────────────────────────────────────────
 
+# ── 경로 ──────────────────────────────────────────────────────────────
+#  ROOT  : 이 스크립트가 있는 폴더 = 프로젝트 루트
+#  PAPER : 논문자료 폴더. 다른 곳에 두셨다면 환경변수로 알려 주십시오.
+#            set PRIME_PAPER_DIR=<논문자료 폴더의 전체 경로>
 ROOT = Path(__file__).resolve().parent
+PAPER = Path(os.environ.get("PRIME_PAPER_DIR") or (ROOT / "논문자료"))
 
-PATH_TRAIN = ROOT / "논문자료" / "01_데이터셋" / "ames_train.csv"
-PATH_VALID = ROOT / "논문자료" / "01_데이터셋" / "ames_validation.csv"
-PATH_PIPE = ROOT / "논문자료" / "02_검증결과" / "pipeline_validation_results.csv"
-PATH_REPORT_AMES = ROOT / "논문자료" / "02_검증결과" / "report_ames.txt"
-PATH_REPORT_TOX21 = ROOT / "논문자료" / "02_검증결과" / "report_tox21.txt"
-PATH_EXCIP = ROOT / "논문자료" / "03_사례연구" / "excipient_case_study_results.csv"
-PATH_BINARY = ROOT / "논문자료" / "03_사례연구" / "binary_compatibility_pairs.csv"
-PATH_NDSRI_REPORT = ROOT / "논문자료" / "03_사례연구" / "case_study_report.txt"
+PATH_TRAIN = PAPER / "01_데이터셋" / "ames_train.csv"
+PATH_VALID = PAPER / "01_데이터셋" / "ames_validation.csv"
+PATH_PIPE = PAPER / "02_검증결과" / "pipeline_validation_results.csv"
+PATH_REPORT_AMES = PAPER / "02_검증결과" / "report_ames.txt"
+PATH_REPORT_TOX21 = PAPER / "02_검증결과" / "report_tox21.txt"
+PATH_EXCIP = PAPER / "03_사례연구" / "excipient_case_study_results.csv"
+PATH_BINARY = PAPER / "03_사례연구" / "binary_compatibility_pairs.csv"
+PATH_NDSRI_REPORT = PAPER / "03_사례연구" / "case_study_report.txt"
 
-OUT_DIR = ROOT / "논문자료" / "02_검증결과"
+OUT_DIR = PAPER / "02_검증결과"
 OUT_TXT = OUT_DIR / "statistics_and_ad_report.txt"
 OUT_JSON = OUT_DIR / "statistics_and_ad.json"
 OUT_CSV = OUT_DIR / "ad_tanimoto_validation.csv"
+
+
+def _rel(path: Path) -> str:
+    """리포트에 적을 경로. 논문자료가 저장소 밖이면 전체 경로를 적는다."""
+    try:
+        return str(path.relative_to(ROOT))
+    except ValueError:
+        return str(path)
+
 
 AD_THRESHOLD = 0.30            # Tanimoto 기준 in/out-of-domain 경계
 ECFP_RADIUS = 2                # Morgan 반경 2 = ECFP4
@@ -436,6 +451,8 @@ def main() -> int:
     for p in (PATH_TRAIN, PATH_VALID, PATH_PIPE):
         if not p.exists():
             print(f"[오류] 필수 입력 파일이 없습니다: {p}", file=sys.stderr)
+            print("       논문자료 폴더가 다른 곳이면 PRIME_PAPER_DIR 로 지정하십시오.",
+                  file=sys.stderr)
             return 1
 
     L: list[str] = []              # 리포트 줄
@@ -494,7 +511,7 @@ def main() -> int:
         w(f"      {rows_desc}")
         inputs_meta[name] = {
             "present": True,
-            "path": str(path.relative_to(ROOT)),
+            "path": _rel(path),
             "sha256": digest,
             "rows": n_rows,
         }
@@ -1033,14 +1050,15 @@ def main() -> int:
                 "pred_ensemble", "pred_layer_b", "pred_layer_c", "layer_c_prob"]
     ad_csv = merged[out_cols].copy()
     ad_csv["in_domain"] = ad_csv["in_domain"].astype(int)
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
     ad_csv.to_csv(OUT_CSV, index=False, encoding="utf-8")
 
     w("=" * 78)
     w("  산출 파일")
     w("=" * 78)
-    w(f"  {OUT_TXT.relative_to(ROOT)}")
-    w(f"  {OUT_JSON.relative_to(ROOT)}")
-    w(f"  {OUT_CSV.relative_to(ROOT)}   ({len(ad_csv):,}행)")
+    w(f"  {_rel(OUT_TXT)}")
+    w(f"  {_rel(OUT_JSON)}")
+    w(f"  {_rel(OUT_CSV)}   ({len(ad_csv):,}행)")
     w()
     w("  ※ 본 스크립트는 읽기 전용이며 기존 산출물을 덮어쓰지 않는다.")
     w("  ※ 재실행 순서: s1 → p61 → s2 → s3 → s4 → s5 → **s11**")

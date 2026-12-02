@@ -32,15 +32,22 @@ from __future__ import annotations
 
 import argparse
 import math
+import os
 import sys
 from pathlib import Path
 
 import pandas as pd
 
+# ── 경로 ──────────────────────────────────────────────────────────────
+#  APP_DIR : 이 스크립트가 있는 폴더 = 프로젝트 루트
+#  PAPER   : 논문자료 폴더. 다른 곳에 두셨다면 환경변수로 알려 주십시오.
+#              set PRIME_PAPER_DIR=<논문자료 폴더의 전체 경로>
 APP_DIR = Path(__file__).resolve().parent
-EXT_DIR = APP_DIR / "논문자료" / "02_검증결과" / "external_tools"
+PAPER = Path(os.environ.get("PRIME_PAPER_DIR") or (APP_DIR / "논문자료"))
+
+EXT_DIR = PAPER / "02_검증결과" / "external_tools"
 KEY_CSV = EXT_DIR / "ames_validation_key.csv"
-PRIME_CSV = APP_DIR / "논문자료" / "02_검증결과" / "replay_fixed_engine_results.csv"
+PRIME_CSV = PAPER / "02_검증결과" / "replay_fixed_engine_results.csv"
 
 OUT_TXT = EXT_DIR / "external_comparison_report.txt"
 OUT_CSV = EXT_DIR / "external_comparison_merged.csv"
@@ -347,6 +354,7 @@ def main() -> int:
         key_path = (APP_DIR / key_path).resolve()
     if not key_path.exists():
         say(f"[오류] 키 파일 없음: {key_path}")
+        say("       논문자료 폴더가 다른 곳이면 PRIME_PAPER_DIR 로 지정하십시오.")
         return 1
 
     key = pd.read_csv(key_path)
@@ -360,6 +368,7 @@ def main() -> int:
             say(f"[오류] PRIME-DS 결과 없음: {PRIME_CSV}")
             say("       먼저 python s12_replay_validation_fixed_engine.py 를 실행하거나,")
             say("       학습셋 분석이면 --no-prime 을 붙이세요.")
+            say("       논문자료 폴더가 다른 곳이면 PRIME_PAPER_DIR 로 지정하십시오.")
             return 1
 
         prime = pd.read_csv(PRIME_CSV)

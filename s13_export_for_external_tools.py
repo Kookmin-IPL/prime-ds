@@ -21,6 +21,9 @@ Derek / Sarah 결과를 받아 채점할 때는 PRIME_ID 로 조인하십시오.
     python s13_export_for_external_tools.py
     python s13_export_for_external_tools.py --source 논문자료/01_데이터셋/ames_validation.csv
 
+    논문자료 폴더를 다른 곳에 두셨다면 먼저 알려 주십시오.
+    set PRIME_PAPER_DIR=<논문자료 폴더의 전체 경로>
+
 출력 (논문자료/02_검증결과/external_tools/)
     ames_validation_blinded.sdf     Derek Nexus · Sarah Nexus · Toxtree 입력
     ames_validation_blinded.smi     SMILES 입력을 받는 도구용 (탭 구분: SMILES<TAB>PRIME_ID)
@@ -34,6 +37,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import os
 import sys
 from pathlib import Path
 
@@ -41,8 +45,22 @@ APP_DIR = Path(__file__).resolve().parent
 if str(APP_DIR) not in sys.path:
     sys.path.insert(0, str(APP_DIR))
 
-DEFAULT_SOURCE = APP_DIR / "논문자료" / "01_데이터셋" / "ames_validation.csv"
-OUT_DIR = APP_DIR / "논문자료" / "02_검증결과" / "external_tools"
+# ── 경로 ──────────────────────────────────────────────────────────────
+#  APP_DIR : 이 스크립트가 있는 폴더 = 프로젝트 루트
+#  PAPER   : 논문자료 폴더. 다른 곳에 두셨다면 환경변수로 알려 주십시오.
+#              set PRIME_PAPER_DIR=<논문자료 폴더의 전체 경로>
+PAPER = Path(os.environ.get("PRIME_PAPER_DIR") or (APP_DIR / "논문자료"))
+
+DEFAULT_SOURCE = PAPER / "01_데이터셋" / "ames_validation.csv"
+OUT_DIR = PAPER / "02_검증결과" / "external_tools"
+
+
+def _rel(path: Path) -> str:
+    """화면에 적을 경로. 논문자료가 저장소 밖이면 전체 경로를 적는다."""
+    try:
+        return str(path.relative_to(APP_DIR))
+    except ValueError:
+        return str(path)
 
 BAR = "=" * 78
 
@@ -153,9 +171,9 @@ def main() -> int:
     if label_col:
         print(f"  실측 양성 : {pos:,} / 음성 : {n - pos:,}   ← key 파일에만 있습니다")
     print()
-    print(f"  {sdf_path.relative_to(APP_DIR)}   ← Derek Nexus · Sarah Nexus · Toxtree 입력")
-    print(f"  {smi_path.relative_to(APP_DIR)}   ← SMILES 입력을 받는 도구용")
-    print(f"  {key_path.relative_to(APP_DIR)}   ← 채점용. 예측이 끝난 뒤에만 여십시오")
+    print(f"  {_rel(sdf_path)}   ← Derek Nexus · Sarah Nexus · Toxtree 입력")
+    print(f"  {_rel(smi_path)}   ← SMILES 입력을 받는 도구용")
+    print(f"  {_rel(key_path)}   ← 채점용. 예측이 끝난 뒤에만 여십시오")
 
     manifest = [
         BAR,
@@ -188,7 +206,7 @@ def main() -> int:
             manifest.append(f"  ... 외 {len(failed) - 50}건")
     manifest_path = OUT_DIR / f"{args.stem}_export_manifest.txt"
     manifest_path.write_text("\n".join(manifest) + "\n", encoding="utf-8")
-    print(f"  {manifest_path.relative_to(APP_DIR)}")
+    print(f"  {_rel(manifest_path)}")
     print(BAR)
     return 0
 
