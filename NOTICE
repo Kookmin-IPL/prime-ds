@@ -44,10 +44,13 @@ Compiled by Therapeutics Data Commons (AMES, single-prediction toxicity),
 hosted on Harvard Dataverse, doi:10.7910/DVN/21LKWG. The TDC toolkit is
 MIT-licensed; the dataset itself carries no stated licence.
 
-Neither the structures nor the labels are redistributed here. Only
-data/ames_split_manifest.csv is included: InChIKeys, labels and the
-train/validation assignment, which is sufficient to rebuild the exact splits
-from the source dataset. See data/README.md.
+This repository redistributes only data/ames_split_manifest.csv — InChIKeys,
+labels and the train/validation assignment — and holds no structures. The
+manifest is sufficient to rebuild the exact splits from the source dataset;
+see data/README.md. The structures and labels of the 1,288-compound
+validation set are published instead as Table S3 of Additional file 1 to the
+accompanying article, so that the per-compound results reported there can be
+checked. The training set is not published in either place.
 
 Primary source cited by TDC:
   Xu, C.; Cheng, F.; Chen, L.; Du, Z.; Li, W.; Liu, G.; Lee, P.W.; Tang, Y.

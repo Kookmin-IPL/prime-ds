@@ -1,35 +1,55 @@
-# PRIME-DS 배포본 전용 — 버전 고정판
+# PRIME-DS distribution requirements — pinned.
 #
-# requirements.txt 는 개발용(하한만 지정)이고, 이 파일은 배포본 전용입니다.
-# 배포본은 "지금 논문에 실린 수치를 그대로 재현하는 환경" 이어야 하므로
-# 상한을 걸고, 모델 피클이 요구하는 버전에는 못을 박습니다.
+# requirements.txt is the development list and gives lower bounds only.
+# This file is the distribution list: it must reproduce the numbers
+# reported in the manuscript, so it pins exactly where a version change
+# would alter a result, and caps the rest.
 #
-# ── 못을 박은 두 개 ─────────────────────────────────────────────
+# ── Exact pins ──────────────────────────────────────────────────
 #
 # scikit-learn==1.9.0
-#   models/ames_ecfp_rf.pkl 안에 _sklearn_version = '1.9.0' 이 기록되어
-#   있습니다. 다른 버전으로 열면 InconsistentVersionWarning 만 내고
-#   넘어가거나(조용한 오작동), 내부 자료구조가 바뀐 경우 아예 실패합니다.
-#   Layer C 는 앙상블 판정의 한 축이므로 여기서 어긋나면 안 됩니다.
-#   모델을 다시 학습하지 않는 한 이 줄은 바꾸지 마십시오.
+#   models/ames_ecfp_rf.pkl records _sklearn_version = '1.9.0'.
+#   Loading it under another version either raises only an
+#   InconsistentVersionWarning and continues (a silent change in
+#   behaviour) or fails outright where internal structures changed.
+#   Layer C is one arm of the ensemble call, so it must not drift.
+#   Do not change this line unless the model is retrained.
 #
-# rdkit==2026.3.6
-#   원고 §2 가 명시한 버전이고, cache/ad_train_fps.pkl 과
-#   cache/substruct_primary.pkl 이 이 버전에서 만들어진 지문 피클입니다.
+# rdkit==2026.03.6
+#   The version named in Section 2 of the manuscript.
+#   cache/ad_train_fps.pkl and cache/substruct_primary.pkl are
+#   fingerprint pickles written by this version.
 #
-# ── 상한을 건 이유 ──────────────────────────────────────────────
+# rdchiral==1.1.0
+#   Pinned exactly in the development list as well. The reason was
+#   not recorded; treat the pin as load-bearing until route B is
+#   re-checked against a newer release.
 #
-# pandas <3.0 : pandas 3.0 은 주요 동작이 바뀐 메이저 릴리스입니다.
-#               코드가 2.x 기준으로 쓰여 있어 상한을 겁니다.
-# numpy  <3   : scikit-learn 1.9.0 이 numpy 2.x 로 피클된 배열을 읽습니다.
-# fpdf2  <3   : p81:745 의 ln=1, p82:77,85 의 split_only=True 는 이미
-#               deprecated 입니다. 메이저 업이 오면 즉시 깨집니다.
+# ── Upper bounds ────────────────────────────────────────────────
+#
+# pandas <3.0 : pandas 3.0 is a major release with changed behaviour.
+#               The code is written against the 2.x API.
+# numpy  <3   : scikit-learn 1.9.0 reads arrays pickled under numpy 2.x.
+# fpdf2  <3   : ln=1 at p81:745 and split_only=True at p82:77,85 are
+#               already deprecated and will break at the next major.
+# scipy  <2   : untested major release.
+#
+# The remaining upper bounds exclude untested major releases only.
+#
+# ── Analysis scripts ────────────────────────────────────────────
+#
+# scipy
+#   `from scipy.stats import binomtest` at s11:65 (module level) and
+#   s12:136 / s14:119 (inside a function). The exact-test p values in
+#   Tables 2-5 come from this call.
+#   확인 필요: 논문 수치를 낸 실제 버전으로 바꿀 것
 
 flask>=3.0,<4
-rdkit==2026.3.6
+rdkit==2026.03.6
 scikit-learn==1.9.0
 numpy>=2.0,<3
 pandas>=2.2,<3.0
+scipy>=1.11,<2
 Pillow>=10.0,<13
 requests>=2.31,<3
 rdchiral==1.1.0

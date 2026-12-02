@@ -52,7 +52,7 @@ To run fully offline, skip the PubChem cross-match, self-host Ketcher, and vendo
 | `cache/m7_empirical.db` | Layer A (experimental record index) | the app starts and warns; Layer A never hits |
 | `drug_index.db` + `data/` | the Search module only | Search opens but returns nothing |
 
-The first two are not in this repository (see **Data availability** below). `requirements.txt` pins `scikit-learn==1.9.0` because the shipped model pickle records that version — a different version either warns and behaves differently or fails to load. Do not relax that pin without retraining.
+The first two are not in this repository (see **Data availability** below). `배포/requirements-dist.txt` pins `scikit-learn==1.9.0` because the shipped model pickle records that version — a different version either warns and behaves differently or fails to load. Do not relax that pin without retraining. The top-level `requirements.txt` deliberately gives lower bounds only, for development; use the dist file to reproduce the published numbers.
 
 ---
 
@@ -102,7 +102,13 @@ requirements.txt          development dependencies
 
 ## Reproducing the paper
 
-Every number and figure in the article is the output of a script in this repository. The scripts write into `논문자료/` (paper materials), which is not published here; create it or redirect the paths.
+Every number and figure in the article is the output of a script in this repository. The scripts read and write under `논문자료/` (paper materials), which is not published here. Either create that folder next to the scripts, or keep it elsewhere and point the scripts at it:
+
+```
+set PRIME_PAPER_DIR=<full path to the paper-materials folder>
+```
+
+**One exception.** `s20_verify_open_items.py` does not yet honour `PRIME_PAPER_DIR`. Run it with the variable unset (`set PRIME_PAPER_DIR=`): with it set, `s20` cannot find the answer key, silently skips that check, and still reports success. Its answer-key path has no command-line override.
 
 | Script | Produces | Paper |
 |---|---|---|
@@ -111,7 +117,7 @@ Every number and figure in the article is the output of a script in this reposit
 | `s11_stats_ad_analysis.py` | `statistics_and_ad_report.txt`, `statistics_and_ad.json`, `ad_tanimoto_validation.csv` | Table 5, Figures 3–4, Section 3.6 |
 | `s12_replay_validation_fixed_engine.py` | `replay_fixed_engine_results.csv` | engine-change audit (model held fixed) |
 | `s13_export_for_external_tools.py` | blinded `.sdf` / `.smi` + answer key held back | the identical-input premise of Tables 2–4 |
-| `s14_score_external_tools.py` | `scaffold_comparison_report.txt`, `scaffold_comparison_merged.csv` | Tables 2 and 4 |
+| `s14_score_external_tools.py` | `external_comparison_report.txt`, `external_comparison_merged.csv` | Tables 2 and 4 |
 | `s18_ablation_paired_tests.py` | `ablation_paired_tests_report.txt` | Table 3 paired tests |
 | `s7_run_case_study.py` | `case_study_report.txt` | Table 7 — NDSRI formation, four APIs |
 | `s8_run_excipient_case_study.py` | `excipient_case_study_report.txt` | Section 3.9 — whole-formulation screening |
@@ -166,9 +172,9 @@ Ensemble specificity is *below* rule-layer specificity by construction: upgrade-
 
 ## Third-party material and attribution
 
-**Toxtree (GPL-2.0).** Three SMARTS patterns in `p62_toxicity_alerts.py` — the azide/triazene alert and the acyl halide alert — were transcribed verbatim from the Toxtree 3.1.0 source (`mutant/rules/`). Each carries a source comment at its definition. Three further patterns (quinone para/ortho, epoxide/aziridine, α,β-unsaturated lactone) are narrowed variants of Toxtree patterns, and the two fused-polycyclic-aromatic alerts are an independent RDKit reimplementation of the Toxtree decision logic. Toxtree is © Ideaconsult Ltd. and contributors. The unpacked Toxtree distribution is deliberately excluded from this repository; running Toxtree as a benchmark, as the paper does, is use rather than distribution.
+**Toxtree (GPL-2.0).** Patterns in `p62_toxicity_alerts.py` were transcribed verbatim from three rules of the Toxtree 3.1.0 source (`mutant/rules/`): `SA22_gen.java` (the azide and triazene SMARTS), `SA1_gen.java` (the acyl halide SMARTS), and `SA10_gen.java` (an α,β-unsaturated-carbonyl SMARTS that is present in the file but currently disabled — see the note at its entry). Two further patterns are adapted, that is narrowed or rewritten here: `SA7_gen.java` (epoxide/aziridine, narrowed to ring atoms with amide nitrogen excluded) and `SA12_gen.java` (para- and ortho-quinone, bond primitives relaxed so that quinones drawn as aromatic rings also match). The α,β-unsaturated lactone alert was written here for cyclic esters rather than transcribed; the SA10 string itself is unused. The two fused-polycyclic-aromatic alerts (SA18, SA19) are an independent RDKit reimplementation of the decision logic, with no code or pattern copied. Each attribution is marked at its point of definition; grep for `Attribution:` to list them all. Toxtree is © Ideaconsult Ltd. and contributors. The unpacked Toxtree distribution is deliberately excluded from this repository; running Toxtree as a benchmark, as the paper does, is use rather than distribution.
 
-**Ames dataset.** Compiled by Therapeutics Data Commons (AMES, single-prediction toxicity), hosted on Harvard Dataverse, `doi:10.7910/DVN/21LKWG`. TDC's primary citation is Xu, C. et al. *J. Chem. Inf. Model.* **2012**. The TDC toolkit is MIT-licensed; the dataset itself carries no stated licence, which is why only the manifest is redistributed here.
+**Ames dataset.** Compiled by Therapeutics Data Commons (AMES, single-prediction toxicity), hosted on Harvard Dataverse, `doi:10.7910/DVN/21LKWG`. TDC's primary citation is Xu, C. et al. *J. Chem. Inf. Model.* **2012**. The TDC toolkit is MIT-licensed; the dataset itself carries no stated licence. This repository therefore redistributes only `data/ames_split_manifest.csv` and holds no structures; the structures and labels of the 1,288-compound validation set are published instead as Table S3 of Additional file 1 to the article, so that the per-compound results reported there can be checked. The training set is not published in either place.
 
 **Record index.** 5,274 records from the TDC Ames training split, plus 29 from the Hansen benchmark (Hansen, K. et al. *J. Chem. Inf. Model.* **2009**, *49*, 2077–2081), 12 from Tox21, 8 from ISSCAN.
 
