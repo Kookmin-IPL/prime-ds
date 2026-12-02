@@ -27,6 +27,24 @@ toxtree_sources/
 논문자료/02_검증결과/external_tools/ames_*_key.csv
 논문자료/02_검증결과/external_tools/ames_*_blinded.*
 
+# ── data/ 에 평평하게 떨어지는 구조·라벨 (논문자료/ 보호와 같은 이유) ──
+#  주의 — data/ames* 또는 data/ames_* 로 쓰지 마십시오.
+#         공개해야 하는 data/ames_split_manifest.csv 까지 막힙니다.
+#         반드시 파일명을 하나씩 적습니다.
+data/ames.csv
+data/ames.tab
+data/ames_train.csv
+data/ames_validation.csv
+data/ames_validation.csv.before_recheck
+data/ames_setup_report.txt
+data/validation_recheck_log.txt
+
+# s5 산출물 — smiles·actual_ames 열을 담습니다(s5:317-319).
+#  --tag 를 쓰면 pipeline_validation_results_<tag>.csv 로 떨어지므로
+#  글로브를 씁니다. 이 글로브는 ames_split_manifest.csv 와 겹치지 않습니다.
+data/pipeline_validation_results*.csv
+data/pipeline_validation_report*.txt
+
 # 위 데이터셋에서 파생된 것
 models/
 cache/
