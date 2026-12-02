@@ -25,6 +25,7 @@ PAPER = Path(os.environ.get("PRIME_PAPER_DIR") or (BASE / "논문자료"))
 SRC_V = PAPER / "02_검증결과"      # 검증 산출물
 SRC_C = PAPER / "03_사례연구"      # 사례연구 산출물
 SRC_M = PAPER / "05_원고"          # 원고·그림·보충자료
+DATA = BASE / "data"               # 공개 원자료 — 저장소 안
 
 
 def _need(path: Path) -> Path:
@@ -36,8 +37,8 @@ def _need(path: Path) -> Path:
         )
     return path
 
-# 표 S1 의 원자료 — 경보·예외 측정 노트
-S1_MD = SRC_M / "표S1_경보예외_추가안_20260929.md"
+# 표 S1 의 원자료 — 경보·예외 측정 노트 (2026-12 공개, 저장소 data/ 로 이동)
+S1_MD = DATA / "table_s1_alert_exceptions.md"
 
 # 보충자료 워크북은 원고 폴더에
 OUT = SRC_M
