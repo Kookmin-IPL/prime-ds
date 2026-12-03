@@ -57,9 +57,13 @@ Primary source cited by TDC:
   In Silico Prediction of Chemical Ames Mutagenicity.
   J. Chem. Inf. Model. 2012, 52, 2840-2847. doi:10.1021/ci300400a
 
-The experimental record index also holds 29 records from the Hansen benchmark
-(Hansen, K. et al. J. Chem. Inf. Model. 2009, 49, 2077-2081), 12 from Tox21 and
-8 from ISSCAN.
+The experimental record index also holds the 50 curated records published as
+data/m7_empirical_seed.csv: 29 from the Hansen benchmark (Hansen, K. et al.
+J. Chem. Inf. Model. 2009, 49, 2077-2081), 12 from Tox21 and 9 from ISSCAN.
+
+The index itself is NOT redistributed, here or on Zenodo, because it embeds the
+training structures and their labels. REPRODUCING.md section 3.3 rebuilds it
+from the seed above and the training split restored by s27.
 
 -------------------------------------------------------------------------------
 3. Commercial (Q)SAR predictions — not redistributable

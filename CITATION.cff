@@ -8,10 +8,10 @@ message: >-
 type: software
 license: MIT
 version: 1.0.0
-# ↓ 공개 직후 채우십시오
-date-released: "2026-00-00"
-repository-code: "https://github.com/ACCOUNT/prime-ds"
-doi: "10.5281/zenodo.XXXXXXX"
+date-released: "2026-10-20"
+repository-code: "https://github.com/Kookmin-IPL/prime-ds"
+# concept DOI — resolves to the latest archived version
+doi: "10.5281/zenodo.23492615"
 abstract: >-
   An open-source in silico platform that generates plausible
   degradation and process-related impurities from a synthetic route
@@ -57,7 +57,6 @@ preferred-citation:
     Degradation and Process-Related Impurities in Drug Substance and
     Drug Product Development and Supporting ICH M7 Mutagenicity Risk
     Assessment
-  journal: Pharmaceutics
   year: 2026
   authors:
     - family-names: Ju
@@ -68,8 +67,5 @@ preferred-citation:
       given-names: Seo-Hyun
     - family-names: Kim
       given-names: Joo-Eun
-  # ↓ 게재 확정 후 채우십시오
-  volume: "00"
-  issue: "0"
-  start: 0
-  doi: "10.3390/pharmaceuticsXXXXXXXX"
+  # ↓ 게재가 확정되면 journal · volume · issue · start · doi 를 채우십시오.
+  #    확정 전에는 비워 둡니다 — 자리표시자를 적으면 인용 도구가 그대로 퍼뜨립니다.

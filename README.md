@@ -6,9 +6,12 @@ Most (Q)SAR tools are reactive: they score a structure you give them. PRIME-DS p
 
 > This repository accompanies the article:
 >
-> Ju, H.; Gong, S.-J.; Yu, S.-H.; Kim, J.-E. *PRIME-DS: An Integrated In Silico Platform for Predicting Degradation and Process-Related Impurities in Drug Substance and Drug Product Development and Supporting ICH M7 Mutagenicity Risk Assessment.* **Pharmaceutics** (submitted).
+> Ju, H.; Gong, S.-J.; Yu, S.-H.; Kim, J.-E. *PRIME-DS: An Integrated In Silico Platform for Predicting Degradation and Process-Related Impurities in Drug Substance and Drug Product Development and Supporting ICH M7 Mutagenicity Risk Assessment.* Manuscript in submission.
 >
-> Archived release: `doi:10.5281/zenodo.XXXXXXX`
+> Archived release: `doi:10.5281/zenodo.23492615` (concept DOI — always the latest version)
+
+**To reproduce the article's numbers, tables and figures, read [`REPRODUCING.md`](REPRODUCING.md).**
+It gives the run order, states what this repository cannot reproduce on its own, and says why.
 
 ---
 
@@ -19,7 +22,7 @@ Most (Q)SAR tools are reactive: they score a structure you give them. PRIME-DS p
 Python 3.11–3.13. The pinned `scikit-learn` requires ≥ 3.11.
 
 ```bash
-git clone https://github.com/<account>/prime-ds.git
+git clone https://github.com/Kookmin-IPL/prime-ds.git
 cd prime-ds
 pip install -r requirements.txt
 python p00_flask_app.py
@@ -92,7 +95,7 @@ p01 … p96                 engine modules, grouped by number
 engines/                  process-impurity and report engines
 webapp/                   Flask blueprints, services, templates, i18n (EN/KO)
 templates/                read-across report template
-s1 … s26                  analysis and figure scripts (see below)
+s1 … s27                  analysis and figure scripts (see below)
 배포/                      portable-build kit (Windows)
 data/                     split manifest + how to rebuild the datasets
 requirements.txt          development dependencies
@@ -129,6 +132,7 @@ set PRIME_PAPER_DIR=<full path to the paper-materials folder>
 | `s24_make_schemes.py` | hydrolysis, nitrosation, oxidation schemes | Schemes 2–4 |
 | `s25_make_diagrams.py` | architecture diagram, ICH M7 decision tree | Figure 1, Scheme 1 |
 | `s26_build_supplementary.py` | `PRIME-DS_Supplementary_Tables.xlsx` | Tables S1–S4 |
+| `s27_restore_split_from_manifest.py` | `ames_train.csv`, `ames_validation.csv`, `ames_ecfp_rf_restored.pkl` | **start here** — restores the published split and verifies the model against the released pickle |
 
 `s23` writes files named `Figure2_*` and `Figure3_*`; these became **Figures 3 and 4** in the final manuscript, after the interface screenshot took the Figure 2 slot.
 
@@ -136,7 +140,10 @@ Schemes 2–4 are drawn by executing the SMIRKS strings that the engine actually
 
 > ### Do not run `s1_setup_layer_c_ames.py`
 >
-> It regenerates the Murcko scaffold split and retrains Layer C. Every comparison in the paper — the validation set, the model, the external-tool scores, the alert exceptions selected on the training split — is tied to the split produced on 2026-09-14. Re-running it silently invalidates all of them. Use the released model and the split manifest in `data/` instead.
+> It regenerates the Murcko scaffold split and retrains Layer C. Every comparison in the paper — the validation set, the model, the external-tool scores, the alert exceptions selected on the training split — is tied to the split produced on 2026-09-14. Re-running it silently invalidates all of them. To rebuild the split and the model instead, run
+> `s27_restore_split_from_manifest.py`: it restores exactly the published split from
+> `data/ames_split_manifest.csv`, retrains, and verifies the result against the released model. See
+> [`REPRODUCING.md`](REPRODUCING.md) §3.2.
 
 ### Validation set
 
@@ -176,7 +183,7 @@ Ensemble specificity is *below* rule-layer specificity by construction: upgrade-
 
 **Ames dataset.** Compiled by Therapeutics Data Commons (AMES, single-prediction toxicity), hosted on Harvard Dataverse, `doi:10.7910/DVN/21LKWG`. TDC's primary citation is Xu, C. et al. *J. Chem. Inf. Model.* **2012**. The TDC toolkit is MIT-licensed; the dataset itself carries no stated licence. This repository therefore redistributes only `data/ames_split_manifest.csv` and holds no structures; the structures and labels of the 1,288-compound validation set are published instead as Table S3 of Additional file 1 to the article, so that the per-compound results reported there can be checked. The training set is not published in either place.
 
-**Record index.** 5,274 records from the TDC Ames training split, plus 29 from the Hansen benchmark (Hansen, K. et al. *J. Chem. Inf. Model.* **2009**, *49*, 2077–2081), 12 from Tox21, 8 from ISSCAN.
+**Record index.** 5,274 records from the TDC Ames training split, plus the 50 curated records published as `data/m7_empirical_seed.csv` — 29 from the Hansen benchmark (Hansen, K. et al. *J. Chem. Inf. Model.* **2009**, *49*, 2077–2081), 12 from Tox21, 9 from ISSCAN — for 5,324 in all. The index is not redistributed, because it embeds the training structures and labels; [`REPRODUCING.md`](REPRODUCING.md) §3.3 rebuilds it.
 
 **Excipient library.** Names follow USP–NF and Ph. Eur. monograph headings; structures are PubChem canonical SMILES; 29 entries derive from the FDA Inactive Ingredient Database (public domain); incompatibility annotations summarise the corresponding entries of the *Handbook of Pharmaceutical Excipients* (Pharmaceutical Press) and are summaries of fact, not reproduced text.
 

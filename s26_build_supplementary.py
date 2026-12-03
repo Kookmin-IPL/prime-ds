@@ -2,7 +2,8 @@
 논문 Phase 6 — 보충자료 워크북(Table S1–S4) 생성.
 
 출력
-    supplementary/PRIME-DS_Supplementary_Tables.xlsx
+    <PRIME_PAPER_DIR>/05_원고/PRIME-DS_Supplementary_Tables.xlsx
+    (PRIME_PAPER_DIR 이 없으면 ./논문자료/05_원고/ — 아래 경로 설명 참조)
 """
 
 from __future__ import annotations
