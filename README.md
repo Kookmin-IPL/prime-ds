@@ -170,7 +170,8 @@ Ensemble specificity is *below* rule-layer specificity by construction: upgrade-
 | | Why |
 |---|---|
 | Ames structures and labels | redistributed under no stated licence by the upstream compilation; the manifest above lets you rebuild the splits from the source |
-| `models/ames_ecfp_rf.pkl`, `cache/m7_empirical.db` | derived from that dataset |
+| `cache/m7_empirical.db` | derived from that dataset — the Layer A record index embeds the training structures and their labels, so it is not deposited anywhere either. `REPRODUCING.md` §3.3 rebuilds it from `data/m7_empirical_seed.csv` and the restored training split |
+| `models/ames_ecfp_rf.pkl`, `models/tox21_ecfp_rf_sklearn.pkl`, `cache/ad_train_fps.pkl` | too large for the repository. Trained on that dataset, but they carry no structures and no per-compound labels, so they **are** deposited: see the archived release above and `REPRODUCING.md` §2.1 |
 | Per-compound Derek Nexus and Sarah Nexus predictions | generated under a Lhasa Limited licence. The paper reports them in aggregate only; per-compound outputs are available from the corresponding author on reasonable request |
 | `data/CID*.csv`, `drug_index.db` | a 16,823-file PubChem record cache backing the Search module only. Not used by any assessment layer |
 | `toxtree_sources/` | an unpacked copy of the Toxtree distribution (GPL-2.0). Not imported by any code here |

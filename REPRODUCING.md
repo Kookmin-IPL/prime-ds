@@ -122,9 +122,10 @@ Keeping the reproduction working directory **outside the clone** avoids the ques
 
 These are archived on Zenodo under **doi:10.5281/zenodo.23492615**. That is the concept DOI: it
 always resolves to the most recent version of the deposit, so it stays correct as the deposit is
-revised. At the time of writing the latest version is 1.0.0, a snapshot of this code; the artifacts
-below are deposited as **version 1.1** alongside the article, so check the version the DOI resolves
-to before concluding that a file is missing.
+revised. The current version is **1.1.0**, deposited alongside the article. It holds two archives:
+`prime-ds-source-v1.1.0.zip`, a snapshot of this code, and `prime-ds-artifacts-v1.1.zip`, the three
+files below. Version 1.0.0 carried the code only, so check which version the DOI resolves to before
+concluding that a file is missing.
 
 | Path to restore it to | What it is | If you do not have it |
 |---|---|---|
@@ -721,7 +722,7 @@ Four things in this document cannot be settled from the repository alone.
 |---|---|---|
 | 1 | Runtime and size figures (§7) | Hardware-dependent; the two dominant steps are named instead |
 | 2 | `s20` ignores `PRIME_PAPER_DIR` (§2.3) | Its answer-key path has no command-line override. Run it with the variable unset |
-| 3 | Zenodo version 1.1 (§2.1) | The model artifacts are deposited alongside the article. Until that deposit is published, the concept DOI resolves to version 1.0.0, which carries this code only |
+| 3 | That the artifacts in Zenodo version 1.1.0 are bit-for-bit the ones used for the article (§2.1) | Their SHA-256 sums are recorded in `README-artifacts.txt` inside the deposit, so you can check a download against them; nothing here re-derives the artifacts themselves |
 | 4 | Whether a rebuilt record index reproduces the released one exactly (§3.3) | The released index predates the seed repair, so it differs by one record. The article's numbers were produced with the released index; a rebuild is the better index but has not been re-run end to end against every reported figure |
 
 Everything else in this document has been checked against the code and the committed files. Where a
